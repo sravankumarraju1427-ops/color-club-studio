@@ -1,0 +1,1106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f8f6ff">
+<title>Color Club · Playful Studio</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: 'Segoe UI', system-ui, sans-serif; }
+body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--base); }
+body { --base:#f8f6ff; --paper:#fff; --ink:#272041; --muted:#5e5675; --accent:#623bd3; --soft:#ede5ff; --line:#e8e1f4; --board:#ded1ff; --grid:#744bd71c; --r:24px; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:disabled { cursor: default; opacity: .37; }
+.frame { width: min(1432px, 100%); margin: auto; padding: 21px clamp(14px, 3.1vw, 46px) 22px; }
+.toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:850; letter-spacing:-.05em; font-size:24px; white-space:nowrap; }
+.logo { width:39px; height:39px; display:grid; place-items:center; background:var(--accent); color:var(--paper); border-radius:13px; transform:rotate(-8deg); }
+.logo svg { width:23px; height:23px; }
+.save { min-height:42px; display:inline-flex; align-items:center; gap:8px; background:var(--accent); border:0; border-radius:13px; padding:0 15px; color:var(--paper); font-weight:750; font-size:14px; white-space:nowrap; }
+.save svg, .small svg { width:19px; height:19px; }
+.template-nav { display:flex; align-items:center; gap:9px; margin-top:19px; }
+.template { display:flex; align-items:center; justify-content:center; gap:8px; flex:0 1 172px; min-height:43px; border:1px solid var(--line); background:var(--paper); border-radius:12px; font-size:13px; font-weight:740; white-space:nowrap; }
+.template[aria-pressed="true"] { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+.sample-dot { width:13px; height:13px; border-radius:50%; background:var(--dot); box-shadow:inset 0 0 0 1px #0002; flex-shrink:0; }
+.intro { margin:24px 0 15px; }
+h1, h2, p { margin:0; }
+h1 { font-size:clamp(33px, 4.4vw, 57px); font-weight:850; letter-spacing:-.075em; line-height:1; }
+.intro p { margin-top:8px; color:var(--muted); font-size:15px; }
+.studio { display:grid; grid-template-columns:218px minmax(0,1fr) 246px; grid-template-areas:'library easel kit'; gap:14px; align-items:start; }
+.panel { background:var(--paper); border:1px solid var(--line); border-radius:var(--r); }
+.library { grid-area:library; padding:15px; }
+.kit { grid-area:kit; padding:15px; }
+.easel { grid-area:easel; min-width:0; padding:11px; }
+.section-title { font-size:17px; font-weight:820; letter-spacing:-.035em; }
+.section-head { display:flex; justify-content:space-between; gap:6px; align-items:center; margin-bottom:12px; }
+.count { color:var(--muted); font-size:12px; font-weight:650; white-space:nowrap; }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.drawing { min-width:0; background:transparent; border:1px solid var(--line); border-radius:12px; padding:4px; text-align:center; font-size:11px; line-height:1.2; font-weight:740; }
+.drawing[aria-pressed="true"] { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+.drawing canvas { width:100%; display:block; border-radius:8px; aspect-ratio:1.42; }
+.drawing span { padding:5px 0 3px; display:block; }
+.see-all { display:block; width:100%; border:0; background:var(--soft); border-radius:11px; padding:10px 5px; min-height:44px; color:var(--accent); font-size:13px; font-weight:780; margin-top:11px; }
+.easel-top { display:flex; align-items:center; justify-content:space-between; padding:0 3px 9px; gap:8px; }
+.art-title { padding-left:4px; font-size:16px; font-weight:810; letter-spacing:-.025em; }
+.actions { display:flex; gap:5px; }
+.small { width:38px; height:38px; background:var(--paper); border:1px solid var(--line); display:grid; place-items:center; border-radius:11px; padding:0; }
+.board { display:grid; place-items:center; min-height:260px; padding:clamp(12px, 2.6vw, 32px); background-color:var(--board); background-image:radial-gradient(var(--grid) 1.3px, transparent 1.3px); background-size:16px 16px; border-radius:calc(var(--r) - 7px); }
+.sheet { width:min(100%, 640px); aspect-ratio:640 / 450; position:relative; background:#fffefa; border-radius:12px; box-shadow:0 5px 0 #24164b16, 0 12px 28px #24164b20; overflow:hidden; }
+.sheet canvas { width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+.easel-tip { min-height:25px; display:flex; justify-content:space-between; align-items:end; gap:10px; padding:7px 5px 0; font-size:12px; color:var(--muted); font-weight:650; }
+.tool-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+.tool { background:transparent; border:1px solid var(--line); border-radius:11px; padding:8px 1px 6px; min-height:56px; display:grid; gap:4px; justify-items:center; font-size:11px; font-weight:750; }
+.tool svg { width:21px; height:21px; }
+.tool[aria-pressed="true"] { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+.palette-section { border-top:1px solid var(--line); margin-top:14px; padding-top:13px; }
+.palette { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 6px; }
+.swatch { display:grid; place-items:center; border:2px solid transparent; padding:3px; width:100%; min-height:42px; aspect-ratio:1; background:transparent; border-radius:50%; }
+.swatch[aria-pressed="true"] { border-color:var(--accent); }
+.swatch span { width:100%; height:100%; border-radius:50%; background:var(--swatch); box-shadow:inset 0 0 0 1px #0002; }
+.more-color { display:flex; align-items:center; gap:9px; margin-top:10px; min-height:37px; font-size:12px; font-weight:710; }
+input[type="color"] { cursor:pointer; width:33px; height:33px; padding:2px; border:1px solid var(--line); border-radius:8px; background:var(--paper); }
+.size-line { display:flex; align-items:center; justify-content:space-between; margin-top:9px; color:var(--muted); font-size:12px; font-weight:700; }
+.size-picker { display:flex; gap:6px; margin-top:7px; }
+.size { flex:1; min-height:40px; background:transparent; border:1px solid var(--line); border-radius:10px; display:grid; place-items:center; }
+.size[aria-pressed="true"] { background:var(--soft); border-color:var(--accent); color:var(--accent); }
+.size span { width:var(--mark); height:var(--mark); border-radius:50%; background:currentColor; }
+.footer { color:var(--muted); font-size:12px; text-align:center; margin-top:15px; }
+.status { min-height:1em; }
+dialog { color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:var(--r); width:min(630px, calc(100% - 28px)); padding:19px; }
+dialog::backdrop { background:#1b123b88; }
+dialog .cards { grid-template-columns:repeat(3,minmax(0,1fr)); }
+dialog .drawing { font-size:13px; }
+.dialog-actions { display:flex; gap:8px; justify-content:end; margin-top:15px; }
+.dialog-actions button { min-height:42px; padding:0 13px; border:1px solid var(--line); border-radius:10px; background:var(--soft); color:var(--accent); font-weight:750; }
+@media (max-width:1050px) {
+  .studio { grid-template-columns:minmax(0,1fr) 218px; grid-template-areas:'easel kit' 'library library'; }
+  .library .cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+@media (max-width:650px) {
+  .frame { padding-top:13px; }
+  .template-nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:14px; gap:6px; }
+  .intro { margin-top:18px; }
+  .intro p { font-size:13px; }
+  .studio { grid-template-columns:minmax(0,1fr); grid-template-areas:'easel' 'kit' 'library'; gap:9px; }
+  .kit { display:block; padding:12px; }
+  .palette-section { border:0; border-top:1px solid var(--line); margin:10px 0 0; padding:10px 0 0; }
+  .palette { grid-template-columns:repeat(6,minmax(0,1fr)); gap:3px; }
+  .swatch { min-height:44px; max-width:54px; justify-self:center; }
+  .library .cards { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .board { min-height:0; padding:10px; }
+  .easel { padding:7px; }
+}
+[hidden] { display:none !important; }
+.action-label { min-height:40px; padding:0 11px; border:1px solid var(--line); background:var(--paper); border-radius:11px; font-weight:740; font-size:13px; white-space:nowrap; }
+.action-label[aria-pressed="true"], .build-choice[aria-pressed="true"] { color:var(--accent); background:var(--soft); border-color:var(--accent); }
+.library .see-all { margin:0 0 10px; }
+#mobile-gallery { display:none; }
+.sheet canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.art-title { overflow-wrap:anywhere; }
+.easel-top .actions { flex:none; }
+#gallery { width:min(850px,calc(100% - 28px)); max-height:calc(100dvh - 32px); overflow:hidden; }
+#gallery[open] { display:flex; flex-direction:column; }
+.gallery-header { flex:none; }
+.gallery-header .count { display:inline-block; margin-left:6px; }
+.gallery-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+#full-gallery { overflow:auto; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:start; padding:3px; overscroll-behavior:contain; }
+.activity { max-width:850px; padding:clamp(14px,3vw,28px); }
+.activity-controls { display:flex; gap:9px; align-items:center; flex-wrap:wrap; justify-content:space-between; margin-bottom:17px; }
+.feedback { color:var(--muted); font-weight:700; }
+.memory-grid { max-width:600px; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(6px,1.5vw,13px); }
+.memory-card { min-height:56px; aspect-ratio:1.25; border:1px solid #d2c1fa; border-radius:clamp(9px,1.5vw,16px); color:#5a32bd; background:linear-gradient(140deg,#f5f0ff,#dfd1ff); font-size:clamp(25px,7vw,54px); font-weight:850; }
+.memory-card[data-revealed="true"] { background:#fff8e6; border-color:#ead498; }
+.memory-card[data-matched="true"] { background:#e2f5e9; border-color:#8ec7a0; cursor:default; }
+.pattern-row, .pattern-choices { display:flex; flex-wrap:wrap; gap:8px; }
+.pattern-tile { width:clamp(35px,8vw,66px); aspect-ratio:1; background:#faf7ff; border:1px solid var(--line); border-radius:12px; display:grid; place-items:center; padding:0; }
+.pattern-tile.missing { border:2px dashed #b7a3e8; color:var(--accent); font-weight:800; font-size:22px; }
+.pattern-choice { width:clamp(51px,10vw,74px); background:#fff; border:1px solid #cdbcf4; }
+.pattern-choice[aria-pressed="true"] { background:#e2f5e9; border-color:#8ec7a0; }
+.pick-prompt { margin:17px 0 9px; font-weight:800; }
+.shape-mark { width:63%; aspect-ratio:1; display:block; background:var(--shape-color); transform:rotate(var(--turn)); }
+.shape-mark.circle { border-radius:50%; }
+.shape-mark.square { border-radius:6%; }
+.shape-mark.triangle { clip-path:polygon(50% 2%,98% 94%,2% 94%); }
+.shape-mark.diamond { clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%); }
+.shape-mark.star { clip-path:polygon(50% 0%,65% 32%,100% 38%,75% 64%,80% 100%,50% 83%,20% 100%,25% 64%,0% 38%,35% 32%); }
+.shape-mark.heart { clip-path:polygon(50% 96%,12% 60%,2% 41%,4% 22%,16% 10%,33% 8%,50% 21%,67% 8%,84% 10%,96% 22%,98% 41%,88% 60%); }
+.build-tools { display:flex; gap:12px 21px; flex-wrap:wrap; margin-bottom:14px; }
+.build-options { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:7px; }
+.build-choice { width:42px; height:42px; display:grid; place-items:center; padding:0; background:var(--paper); border:1px solid var(--line); border-radius:10px; }
+.build-color::after { content:''; width:24px; height:24px; border-radius:50%; background:var(--block-color); }
+.build-grid { max-width:650px; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:3px; padding:7px; background:var(--board); border-radius:12px; }
+.build-cell { min-width:0; width:100%; aspect-ratio:1; border:1px solid #d2c2f0; border-radius:6px; background:#fffefa; display:grid; place-items:center; padding:0; }
+.build-cell .shape-mark { width:85%; }
+@media (max-width:650px) {
+  #full-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #gallery .drawing { font-size:11px; }
+  .easel-top { flex-wrap:wrap; }
+  .easel-top .actions .small { width:36px; }
+  #mobile-gallery { display:inline-block; }
+  .build-choice { width:36px; height:38px; }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="toolbar">
+    <div class="brand"><span class="logo" data-icon="sparkle" aria-hidden="true"></span>Color Club</div>
+    <button type="button" class="save" id="save"><span data-icon="download" aria-hidden="true"></span>Save picture</button>
+  </header>
+  <nav class="template-nav" aria-label="Activities">
+    <button type="button" class="template" data-view="paint" aria-pressed="true"><span class="sample-dot" style="--dot:#9a72ff"></span>Color &amp; draw</button>
+    <button type="button" class="template" data-view="memory" aria-pressed="false"><span class="sample-dot" style="--dot:#e08e68"></span>Memory Match</button>
+    <button type="button" class="template" data-view="pattern" aria-pressed="false"><span class="sample-dot" style="--dot:#71bc8b"></span>Pattern Play</button>
+    <button type="button" class="template" data-view="build" aria-pressed="false"><span class="sample-dot" style="--dot:#5a5aa1"></span>Shape Builder</button>
+  </nav>
+  <div class="intro"><h1 id="view-title">Playful Studio</h1><p id="view-description">Pick a picture, choose a color, and start painting.</p></div>
+  <main>
+  <div class="studio" id="paint-view">
+    <aside class="panel library" aria-labelledby="library-title">
+      <div class="section-head"><h2 class="section-title" id="library-title">Pick a picture</h2></div>
+      <button type="button" class="see-all" id="open-gallery">All 104 drawings</button>
+      <div class="cards" id="quick-gallery"></div>
+    </aside>
+    <section class="panel easel" aria-labelledby="art-title">
+      <div class="easel-top">
+        <h2 class="art-title" id="art-title">Rocket ride</h2>
+        <div class="actions">
+          <button type="button" class="action-label" id="mobile-gallery">Drawings</button>
+          <button type="button" class="action-label" id="open-blank" aria-pressed="false">Blank page</button>
+          <button type="button" class="small" id="undo" data-icon="undo" aria-label="Undo" title="Undo" disabled></button>
+          <button type="button" class="small" id="redo" data-icon="redo" aria-label="Redo" title="Redo" disabled></button>
+          <button type="button" class="small" id="clear" data-icon="reset" aria-label="Start over" title="Start over" disabled></button>
+        </div>
+      </div>
+      <div class="board"><div class="sheet"><canvas id="drawing" width="640" height="450" aria-label="Rocket ride coloring canvas" aria-describedby="tip"></canvas></div></div>
+      <div class="easel-tip"><span id="tip">Drag to paint with a finger, pen, or mouse.</span><span class="status" id="status" role="status"></span></div>
+    </section>
+    <aside class="panel kit" aria-labelledby="kit-title">
+      <div>
+        <div class="section-head"><h2 class="section-title" id="kit-title">Paint tools</h2></div>
+        <div class="tool-list" aria-label="Painting tools">
+          <button type="button" class="tool" data-tool="brush" aria-pressed="true"><span data-icon="brush" aria-hidden="true"></span>Brush</button>
+          <button type="button" class="tool" data-tool="fill" aria-pressed="false"><span data-icon="fill" aria-hidden="true"></span>Fill</button>
+          <button type="button" class="tool" data-tool="eraser" aria-pressed="false"><span data-icon="eraser" aria-hidden="true"></span>Eraser</button>
+        </div>
+        <div class="size-line">Stroke size</div>
+        <div class="size-picker" aria-label="Stroke size">
+          <button type="button" class="size" data-size="8" aria-label="Small stroke" aria-pressed="false"><span style="--mark:7px"></span></button>
+          <button type="button" class="size" data-size="20" aria-label="Medium stroke" aria-pressed="true"><span style="--mark:13px"></span></button>
+          <button type="button" class="size" data-size="40" aria-label="Large stroke" aria-pressed="false"><span style="--mark:21px"></span></button>
+        </div>
+      </div>
+      <div class="palette-section">
+        <div class="section-head"><h2 class="section-title">Pick a color</h2><span class="count" id="color-name">Purple</span></div>
+        <div class="palette" id="palette" aria-label="Color palette"></div>
+        <label class="more-color"><input type="color" id="custom-color" value="#9866ef">Custom color</label>
+      </div>
+    </aside>
+  </div>
+  <section class="panel activity" id="memory-view" hidden aria-label="Memory Match">
+    <div class="activity-controls"><p id="memory-status" class="feedback" role="status"></p><div class="actions"><button type="button" class="action-label" data-pairs="4" aria-pressed="true">4 pairs</button><button type="button" class="action-label" data-pairs="6" aria-pressed="false">6 pairs</button><button type="button" class="action-label" id="memory-reset">Shuffle</button></div></div>
+    <div class="memory-grid" id="memory-grid" aria-label="Memory cards"></div>
+  </section>
+  <section class="panel activity" id="pattern-view" hidden aria-label="Pattern Play">
+    <div class="activity-controls"><p id="pattern-status" class="feedback" role="status"></p><button type="button" class="action-label" id="pattern-next">New pattern</button></div>
+    <div class="pattern-row" id="pattern-row" aria-label="Pattern to complete"></div>
+    <p class="pick-prompt">What comes next?</p><div class="pattern-choices" id="pattern-choices" aria-label="Possible next shapes"></div>
+  </section>
+  <section class="panel activity" id="build-view" hidden aria-label="Shape Builder">
+    <div class="activity-controls"><p id="build-status" class="feedback" role="status">Try making a house, a robot, or your own creation.</p><div class="actions"><button type="button" class="action-label" id="build-undo" disabled>Undo</button><button type="button" class="action-label" id="build-clear" disabled>Clear board</button></div></div>
+    <div class="build-tools">
+      <div><h2 class="section-title">Shapes</h2><div class="build-options" id="build-shapes" aria-label="Choose a shape"></div></div>
+      <div><h2 class="section-title">Colors</h2><div class="build-options" id="build-colors" aria-label="Choose a block color"></div></div>
+      <div><h2 class="section-title">Tools</h2><div class="build-options"><button type="button" class="action-label" id="build-rotate">Turn <span aria-hidden="true">↻</span></button><button type="button" class="action-label" id="build-erase" aria-pressed="false">Erase</button></div></div>
+    </div>
+    <div class="build-grid" id="build-grid" aria-label="Building board"></div>
+  </section>
+  </main>
+  <footer class="footer">Finger · Stylus · Mouse</footer>
+</div>
+<dialog id="gallery">
+  <div class="section-head gallery-header"><h2 class="section-title">Coloring library <span class="count" id="gallery-count">104 drawings</span></h2><button type="button" class="small" id="close-gallery" data-icon="close" aria-label="Close gallery"></button></div>
+  <div class="gallery-filters" id="gallery-filters" aria-label="Drawing categories"></div>
+  <div class="cards" id="full-gallery" aria-label="Drawings"></div>
+</dialog>
+<dialog id="clear-dialog">
+  <h2 class="section-title">Start this picture over?</h2>
+  <div class="dialog-actions"><button type="button" id="cancel-clear">Keep painting</button><button type="button" id="confirm-clear">Start over</button></div>
+</dialog>
+<script>
+const icons = {
+  sparkle: '<path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10Z"/><path d="M19 2v5m-2.5-2.5h5"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  undo: '<path d="m8 5-5 5 5 5M3 10h10a6 6 0 0 1 6 6v2"/>',
+  redo: '<path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0-6 6v2"/>',
+  reset: '<path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/>',
+  brush: '<path d="m9 15 9-11a2 2 0 0 1 3 3L10 17M9 15c-4-1-5 2-6 6 4 0 8-1 7-4"/>',
+  fill: '<path d="m5 5 4 4m-6 5 8-8 8 8-7 7a2 2 0 0 1-3 0l-6-6a1 1 0 0 1 0-1Zm1 0h14m2 1s-2 2.7-2 4a2 2 0 0 0 4 0c0-1.3-2-4-2-4Z"/>',
+  eraser: '<path d="m4 13 8-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8H8l-4-4a2 2 0 0 1 0-3Zm4-4 8 8m-4 3h9"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>'
+};
+document.querySelectorAll('[data-icon]').forEach(element => {
+  element.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[element.dataset.icon]}</svg>`;
+});
+
+const circle = (x, y, r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+const star = (x, y, r) => `M${x} ${y-r}q${r*.14} ${r*.86} ${r} ${r}q${-r*.86} ${r*.14} ${-r} ${r}q${-r*.14} ${-r*.86} ${-r} ${-r}q${r*.86} ${-r*.14} ${r} ${-r}Z`;
+const cloud = (x, y) => `M${x} ${y}c-21 0-23-27 0-29 6-30 46-35 58-7 20-7 34 9 29 23-2 8-9 13-19 13Z`;
+const smile = (x, y) => `M${x-13} ${y}q13 16 26 0`;
+const artworks = [
+  { name:'Rocket ride', bg:'#f0e6ff', paths:[
+    'M320 46C255 100 244 204 274 278Q320 297 366 278C396 204 385 100 320 46Z',
+    'M272 113Q320 126 368 113', circle(320,169,32), circle(320,169,22),
+    'M258 202Q212 221 205 303Q233 281 273 275M382 202Q428 221 435 303Q407 281 367 275',
+    'M289 284l-6 24q37 13 74 0l-6-24M299 313q-23 29 21 77 44-48 21-77M313 316q-12 19 7 40 19-21 7-40',
+    circle(478,122,42), 'M440 141c-27 4-36-5-16-18 25-17 88-37 111-31 13 4 1 15-17 22',
+    star(172,107,21), star(139,233,14), star(508,242,23), star(392,62,12),
+    cloud(118,356), cloud(460,373), circle(207,163,5), circle(442,186,5)
+  ] },
+  { name:'Little dino', bg:'#e3f5e7', paths:[
+    'M120 273Q178 300 229 252C240 223 267 202 312 204l10-49c4-37 25-66 65-68 42-2 87 17 94 43 6 25-25 39-70 35l-15 55c-5 41-26 68-64 83v37h-45v-30q-28 0-49-8v38h-45v-53q-50 18-73-14Z',
+    'M397 184q-22 53-71 71-20 9-46 9M369 213q48 3 40 22-8 12-42 5M416 147q25 4 45-3M340 132l-22-30 39-5m-41 89-24-30 35-4m-52 56-21-26 42 12m-62 49-26-18 38-4',
+    circle(407,118,7), circle(272,234,12), circle(306,220,8), cloud(158,132),
+    'M99 360q23-19 48 0m307-6q21-21 42 0m-4-48q12-16 28 0'
+  ] },
+  { name:'Happy rainbow', bg:'#fff0d5', paths:[
+    'M128 304a192 192 0 0 1 384 0h-88a104 104 0 0 0-208 0Z',
+    'M150 304a170 170 0 0 1 340 0M172 304a148 148 0 0 1 296 0M194 304a126 126 0 0 1 252 0',
+    cloud(93,353), cloud(467,353), circle(320,289,34), circle(308,283,2.5), circle(332,283,2.5), smile(320,298),
+    'M320 240v-10m0 118v-10m49-49h10m-118 0h10m84-35 8-8m-86 86 8-8m70 0 8 8m-86-86 8 8',
+    star(135,147,20), star(490,137,18), star(532,208,12), star(111,216,10)
+  ] },
+  { name:'Under the sea', bg:'#e0f5ff', paths:[
+    'M183 225C208 185 241 168 276 164C290 162 304 161 316 163C330 164 344 169 355 174C379 185 400 199 414 214l76-56v119l-76-49C398 243 381 257 355 268C343 273 330 277 316 279C303 281 289 279 276 277C238 271 203 253 183 225Z',
+    'M276 164q32 56 0 113M316 163q31 59 0 116M355 174q25 48 0 94M414 214v14M291 162l26-48 38 60M316 279l20 30 19-41',
+    circle(238,212,17), circle(241,213,5), 'M196 240q14 8 27-4',
+    circle(145,192,10), circle(154,144,15), circle(198,115,9), circle(461,111,13),
+    'M91 365q63-29 144 0t144 0 150 0M124 352q-16-34-4-60 24 20 24 75m-13-18q14-42 38-38 1 26-27 47m305-4q-16-33-2-62 24 20 21 61m-9-5q13-35 39-39-1 27-26 43'
+  ] },
+  { name:'Butterfly', bg:'#fce4f1', paths:[
+    'M309 202C274 97 155 62 129 134c-19 51 32 101 104 104-69 3-91 45-63 80 29 36 102 9 140-72',
+    'M331 202C366 97 485 62 511 134c19 51-32 101-104 104 69 3 91 45 63 80-29 36-102 9-140-72',
+    'M306 216q0-17 14-17t14 17l-5 67q-1 15-9 22-8-7-9-22ZM314 198q-8-35-29-46m41 46q8-35 29-46',
+    circle(214,170,38), circle(426,170,38), circle(226,280,22), circle(414,280,22),
+    star(117,267,15), star(522,284,15), star(318,98,16), 'M273 364q20-18 40 0m24 12q20-18 40 0'
+  ] },
+  { name:'Sleepy kitty', bg:'#ffe8db', paths:[
+    'M182 242Q160 207 183 174l8-79 67 52q48-13 96 0l67-52 8 79q32 45-4 82-52 46-139 42-75-1-104-56Z',
+    'M201 157l4-35 32 26m158 9-4-35-32 26M224 206q16 17 34 0m91 0q16 17 34 0m-103 14q17-7 34 0l-17 14Zm17 14q-10 18-26 9m26-9q10 18 26 9m-136-20-39-8m43 22-37 6m249-20 39-8m-43 22 37 6',
+    'M236 288q-7 35 23 59h108q50 0 73-35 10-15 22-8 13 8 5 24-24 47-99 47H245q-62 0-72-26-9-24 52-28m70-24q-9 32 6 50m20 0q10-23 34-18',
+    star(143,122,16), star(490,168,19), star(480,242,10)
+  ] },
+  { name:'Garden snail', bg:'#e6f1d3', paths:[
+    'M149 317q19-15 75-12h157l24-58q13-31 52-27 28 2 37 24 10 25-12 43-6 38-49 58H166q-26 0-17-28Z',
+    'M228 305c-42-56-11-150 62-160 78-11 137 60 108 124-6 14-11 24-17 36M348 270c43-46-9-102-53-76-36 21-29 73 4 79 27 5 41-27 22-39-9-6-20 0-20 8',
+    'M422 226l-10-48m42 42 14-43M448 272q11 11 23-3', circle(412,168,10), circle(468,167,10), circle(436,247,4), circle(473,244,4),
+    'M130 345v-71m0 43q-24-24-36-15 7 23 36 15m0 9q26-23 39-12-11 20-39 12',
+    'M130 274c-19 11-29-9-15-20-15-11-2-27 13-18 7-19 26-13 23 4 18-1 24 19 6 24 2 18-19 23-27 10Z', circle(135,254,7), cloud(160,125), star(521,171,16)
+  ] },
+  { name:'Cupcake', bg:'#fff4ca', paths:[
+    'M205 248h230l-34 111H239Z M253 248l25 111m42-111v111m67-111-25 111',
+    'M205 248c-38 0-39-50-4-58-4-26 23-47 50-43 11-32 40-44 69-32 29-12 58 0 69 32 27-4 54 17 50 43 35 8 34 58-4 58-8-13-23-13-31 0-8-13-23-13-31 0-8-13-23-13-31 0-8-13-23-13-31 0-8-13-23-13-31 0-8-13-23-13-31 0-8-13-23-13-31 0-7-9-12-9-13 0Z',
+    'M308 112c-21-10-23-36-5-44 8-3 14-2 19 3 13-12 32-5 34 9 2 13-7 26-19 32m-15-41q-4-20 12-32',
+    'M226 212l15-9m30-18 9 12m31 18 9-15m35-22 14 8m24 26 17-8',
+    star(153,131,21), star(476,122,18), star(494,284,13), star(150,293,13)
+  ] },
+];
+const oval = (x,y,rx,ry) => `M${x-rx} ${y}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0Z`;
+const eyes = (x,y,spread=22) => [circle(x-spread,y,4),circle(x+spread,y,4)];
+const sketches = [
+  ['Animals','Puppy',[
+    'M86 101Q98 53 160 53t74 48v49q0 54-74 54t-74-54Z',
+    'M86 104Q56 118 50 162q-8 32 13 32 18-3 23-42m148-48q30 14 36 58 8 32-13 32-18-3-23-42',
+    ...eyes(160,130,34), 'M142 153q18-10 36 0l-18 16Z', 'M160 169q-13 17-26 8m26-8q13 17 26 8'
+  ]],
+  ['Animals','Bunny',[
+    'M105 111Q66 38 95 28q25-7 56 70h18q31-77 56-70 29 10-10 83 31 19 31 58 0 46-86 46t-86-46q0-39 31-58Z',
+    'M108 90Q92 54 99 48q9-4 33 50m80-8q16-36 9-42-9-4-33 50',
+    ...eyes(160,154,29), 'M147 173h26l-13 11Zm13 11q-12 13-25 7m25-7q12 13 25 7'
+  ]],
+  ['Animals','Panda',[
+    oval(160,147,89,67), 'M74 128C39 123 41 70 72 65q25-4 39 26m98 0q14-30 39-26c31 5 33 58-2 63',
+    oval(120,143,19,23),oval(200,143,19,23),...eyes(160,144,40), 'M146 174q14-8 28 0l-14 10Z',smile(160,185)
+  ]],
+  ['Animals','Lion',[
+    'M160 58q21-24 43 0 30-11 41 20 32 2 31 33 27 15 12 43 20 26-6 45 0 29-32 32-12 27-42 17-21 22-47 6-26 16-47-6-30 10-42-17-32-3-32-32-26-19-6-45-15-28 12-43-1-31 31-33 11-31 41-20 22-24 43 0Z',
+    oval(160,151,72,65), ...eyes(160,142,27), 'M144 164q16-9 32 0l-16 13Z',smile(160,179)
+  ]],
+  ['Animals','Elephant',[
+    'M101 95q-21-37-55-13-41 31-14 100 19 34 61 7m126-94q21-37 55-13 41 31 14 100-19 34-61 7',
+    'M92 136q0-65 68-65t68 65q0 45-37 53v32q0 36-33 36-27 0-27-19 0-10 11-10 7 12 17 4 5-5 5-26v-14q-72 2-72-56Z',
+    ...eyes(160,140,30), 'M165 209h23m-32 23 19 9'
+  ]],
+  ['Animals','Giraffe',[
+    'M98 230l16-103q-21-12-17-37l-27-25q23-17 55 4l10-14V37h16v28h18V37h16v33q23-13 53 0l-27 23q4 34-46 44l24 93Z',
+    'M100 108q39 13 77 3m-42 57 14-21 24 11 3 22-26 6Zm-20 37 18-11 14 14-4 22m34-31 8 31',...eyes(153,92,23)
+  ]],
+  ['Ocean','Octopus',[
+    'M91 153q-10-81 69-90 79 9 69 90 20 23 43 6 23 3 12 25-25 31-59 5 19 29 39 19 13 12-2 23-39 22-64-29 9 33 22 37-6 19-20 12-23-9-32-46-7 51-27 50-19-1-14-18 15-6 17-36-18 43-50 40-15 0-17-17 22-1 35-28-33 25-60 9-14-9-1-24 23 15 40-12-36 17-50-11-7-17 9-20 20 18 40-5Z',
+    ...eyes(160,122,27),smile(160,145)
+  ]],
+  ['Ocean','Sea turtle',[
+    oval(150,145,75,53),'M222 128q33-30 58-8 20 26-16 41-16 5-42-5m-119-52Q67 64 48 88q-9 18 35 43m22 57q-33 45-57 24-11-19 36-51m108-61q15-39 36-25 11 18-12 42m-19 71q25 38 46 22 9-16-22-36m-146-27-30-10 30-9',
+    circle(263,129,4), 'M124 124l27-15 28 16v38l-28 16-27-16ZM124 124l-32-15m32 54-31 20m58-74V92m0 87v19m28-73 32-13m-32 51 29 22'
+  ]],
+  ['Ocean','Smiling whale',[
+    'M48 158q14-71 91-75 63-4 101 58 12-27 50-26-9 24-25 39 20 3 32 25-36 4-57-10-38 59-120 47-59-7-72-58Z',
+    'M49 160q38 25 105 17m-47 9q22 36 53 33-4-17-15-32',circle(92,145,5),
+    'M130 74q-28-28-44-15 0 15 34 19m19-7q-12-33 2-40 14 7 2 40m12 7q34-4 34-19-16-13-44 15'
+  ]],
+  ['Ocean','Seahorse',[
+    'M129 67q-26 24-30 46l-36 8v20l50 2q49 5 32 50-20 35 9 63 30 23 58-1 17-16 4-33-13-12-28 0l11 13q-10 11-21-1-11-14 10-36 54-65 6-122-26-26-65-9Z',
+    'M131 70l3-27 23 20 19-17 8 24 27-5-7 24 29 11-15 19 24 18-19 10 13 23-24 4m-58-17q-26-7-34 13 8 20 24 17',circle(130,105,8),circle(132,105,3)
+  ]],
+  ['Ocean','Starfish',[
+    'M160 47q15 0 30 65 70-10 75 4 6 13-53 54 26 58 14 69-12 8-66-35-54 43-66 35-12-11 14-69-59-41-53-54 5-14 75-4 15-65 30-65Z',
+    ...eyes(160,148,17),smile(160,169),circle(159,93,7),circle(92,130,6),circle(226,130,6),circle(120,209,6),circle(199,208,6)
+  ]],
+  ['Ocean','Sailboat',[
+    'M62 185h199l-34 44H91Z M156 184V51m-8 22q-59 28-76 98h76Zm17 16q49 28 73 82h-73ZM156 51q26-14 54 0-16 12-54 12',
+    'M43 247q19-16 38 0t38 0 38 0 38 0 38 0 38 0',circle(100,207,6),circle(127,207,6),circle(154,207,6)
+  ]],
+  ['Garden','Sunflower',[
+    'M147 155v92h24v-92m-24 50q-58-3-65-39 51-7 65 35m24 19q47-53 71-36-12 36-71 42',
+    'M137 66q-10-34 23-34t23 34q26-26 46-3 19 25-13 41 36 6 28 35-9 29-42 16 2 35-28 37-14 1-17-24-12 24-32 12-19-10-7-35-37 7-41-24-3-27 32-29-27-18-9-39 15-17 37 13Z',
+    circle(159,113,38), ...eyes(159,111,12),smile(159,121)
+  ]],
+  ['Garden','Ladybug',[
+    oval(160,153,75,76),'M99 107q61 25 122 0M160 119v110M115 91q-8-22-23-31m113 31q8-22 23-31',
+    circle(90,58,6),circle(230,58,6),...eyes(160,96,15),circle(122,145,14),circle(132,187,12),circle(201,145,13),circle(191,187,11)
+  ]],
+  ['Garden','Watering can',[
+    'M99 117h120l-10 111H110Zm120 11q59-24 48 28-4 26-53 41m4-50q37-17 32 8-5 13-37 23M104 160 53 104l-18 15 73 72M53 104 36 80 12 105l23 14',
+    'M128 117V96q31-28 63 0v21',star(160,173,26), 'M32 148q-15 18-7 23 10 5 12-17m13 17q-12 15-5 20 8 4 9-13'
+  ]],
+  ['Garden','Mushroom',[
+    'M58 149q9-87 102-92 93 5 102 92-102 24-204 0Z M133 162q0 35-19 56-11 22 46 25 57-3 46-25-19-21-19-56',
+    circle(115,117,15),circle(163,89,14),circle(202,123,19),...eyes(160,207,13),smile(160,219)
+  ]],
+  ['Garden','Busy bee',[
+    oval(161,156,79,53), 'M133 106q-47-6-45-42 9-35 55-5 18 13 18 43m0 0q4-37 35-50 41-15 43 15-4 29-52 39m-82 22q-15 28 0 55m24-75q-18 48 0 95m31-100q-13 53 0 106m78-62 29 9-29 9',
+    circle(206,149,5),'M203 172q9 7 19-2'
+  ]],
+  ['Garden','Apple tree',[
+    'M125 193q-40 19-57-7-33-7-32-43 2-25 29-33-2-34 36-38 15-37 59-37 37 0 52 30 39 2 40 39 26 5 28 35 3 44-33 49-15 22-49 5l-3 53h-69Z',
+    'M125 193l-7-29m80 29 8-29m-81 33q35 14 73 0',circle(92,135,13),circle(159,87,14),circle(224,139,13),circle(154,155,16),
+    'M92 122l5-8m62-41 5-8m60 61 5-8m-75 21 6-9'
+  ]],
+  ['Sky','Crescent moon',[
+    'M198 47q-70 68-18 128 37 42 90 9-28 57-92 57-95 0-95-95 0-76 78-96 20-5 37-3Z',
+    'M118 157q12 10 23 0m-22 21q14 11 26-2',star(229,99,22),star(62,83,14),star(264,143,11),circle(224,146,5)
+  ]],
+  ['Sky','Friendly robot',[
+    'M101 65h118v94H101ZM122 159h76v55h-76ZM143 214v28h-32v-28Zm66 0v28h-32v-28ZM122 170H87v27H68v-45h54m76 18h35v27h19v-45h-54m-38-87V45',
+    circle(160,35,10),circle(135,104,11),circle(185,104,11),'M136 131h48v11h-48Z',star(160,188,12)
+  ]],
+  ['Sky','Flying saucer',[
+    'M95 131q3-70 65-70t65 70',oval(160,151,113,29),'M64 166q13 53 96 53t96-53',circle(101,189,8),circle(160,199,9),circle(219,189,8),
+    'M142 124q-5-32 18-32t18 32',...eyes(160,111,8),star(63,77,16),star(255,91,15)
+  ]],
+  ['Sky','Kite day',[
+    'M164 36 262 122 164 209 66 122ZM164 36v173M66 122h196m-98 87q-3 21 20 28 25 7 15 27',
+    'M177 233l-23-14-5 14 28 0 14-20 7 13Zm24 25 23-10 3 17-26-7-21 9-6-15Z',star(64,185,16),star(257,68,12)
+  ]],
+  ['Sky','Hot air balloon',[
+    'M84 108q0-64 76-64t76 64q0 34-56 91h-40q-56-57-56-91ZM140 199l5 22m35-22-5 22m-39 0h48l-5 29h-38Z',
+    'M160 44q-72 42-13 155m13-155q72 42 13 155m-89-91q76 25 152 0'
+  ]],
+  ['Sky','Telescope',[
+    'M78 138 202 67l28 48-124 70Zm124-71 26-14 28 48-26 14m-151 33-24 13 18 29 26-15',circle(155,174,14),
+    'M149 187l-35 53h-20l40-55m26 2 17 53h-18l-10-38m20-25 57 63h-21l-36-40',star(254,150,21),star(258,55,11)
+  ]],
+  ['On the go','Train engine',[
+    'M45 153h27v-36h65V79h76v74h32v25h-19v34H53v-34H45Z M151 94h47v44h-47Zm-70 23V88H65V72h49v16H98v29m115 34h-76v61m76-108h16V90H121v14h16',
+    circle(93,213,23),circle(93,213,9),circle(172,213,23),circle(172,213,9),circle(220,213,19),circle(220,213,7),circle(61,48,10),circle(35,35,7)
+  ]],
+  ['On the go','Little car',[
+    'M48 185v-30q0-19 35-28l35-49h86l34 49q35 4 35 28v30h-36m-34 0h-85m-34 0H48Zm50-58h126l-26-36h-74Zm62-36v36m-63 14h21m58 0h21',
+    circle(101,187,25),circle(101,187,9),circle(220,187,25),circle(220,187,9),'M48 152h21v14H48m225-15h-21v15h21'
+  ]],
+  ['On the go','Bicycle',[
+    circle(88,184,44),circle(235,184,44),circle(156,181,13), 'M88 184l42-70 26 54m0 26-11 15h-15m-1-95h78l-45 55m73 15-30-77 13-26h27m-114 33-10-27m-16 0h34M88 184l55-3'
+  ]],
+  ['On the go','Airplane',[
+    'M38 146l49-16 57-1-35-55 31-5 64 60 46 5q39 6 41 29-6 15-48 15h-40l-63 58-31-5 35-53-57-2-49-17Z',
+    'M91 130 67 99l-27 2 13 40m38 35-24 25-27-2 13-36',circle(173,153,7),circle(196,153,7),circle(220,153,7),'M250 134l-4 20h39'
+  ]],
+  ['On the go','Fire truck',[
+    'M54 110h133v37h41l25 36v35h-29m-38 0h-70m-36 0H54Zm0 48h133V110m-132 14h132m-109-24 133-26 4 16-91 18m-23-15 3 15m23-21 3 15m23-21 3 15m23-21 3 15',
+    circle(97,218,19),circle(97,218,7),circle(205,218,19),circle(205,218,7),'M198 155h26l15 26h-41Zm5-8v-15h15v15M86 172h63v23H86Z'
+  ]],
+  ['On the go','Scooter',[
+    circle(91,216,27),circle(236,216,27),circle(91,216,7),circle(236,216,7),
+    'M78 190h105l27-111h15l-22 121q-3 14-16 16h-68m91-137 4-20h21m-24 20h-29V65h30m24 151-32-24m-87-2v-15H93v15'
+  ]],
+  ['Treats','Ice cream cone',[
+    'M99 142q-30-32-4-55 6-38 65-40 59 2 65 40 26 23-4 55Zm0 0 61 114 61-114Z',
+    'M99 142q13-22 31 0 15-22 30 0 17-22 30 0 14-22 31 0m-97 45 50-45m-37 70 71-63m-59 85 40-35m-75-28 58 61m-33-90 44 45m-13-45 25 24',...eyes(160,102,20),smile(160,114)
+  ]],
+  ['Treats','Pizza slice',[
+    'M69 91q91-47 182 0l-91 161Zm11 20q80-40 160 0',circle(160,114,11),circle(127,153,15),circle(186,154,14),circle(158,194,13),
+    'M99 102l8-11m98 15 7-12'
+  ]],
+  ['Treats','Strawberry',[
+    'M159 237q-21 0-58-42-43-51-34-85 12-39 65-29 28 7 56 0 53-10 65 29 9 34-34 85-37 42-60 42Z',
+    'M133 80q-24-9-34-37 34 1 55 27-5-28 7-40 12 12 7 40 21-26 55-27-10 28-34 37l-28 23Z',
+    ...[[108,123],[145,140],[180,135],[215,119],[117,171],[155,188],[197,174],[155,217]].map(([x,y])=>oval(x,y,4,8))
+  ]],
+  ['Treats','Doughnut',[
+    oval(160,148,104,90),oval(160,148,33,27),
+    'M57 140q23-22 41 13 15 26 34-4m61-1q22-25 33 14 12 33 36-3',
+    'M112 103l13-7m24-18 11 10m36 3 11 9m-114 21 10-8m114 9 12 6m-82 72 9 11m33-21 13 4m-87-7 11-8'
+  ]],
+  ['Treats','Pancake stack',[
+    'M59 129q-12-37 101-37t101 37q1 23-101 23T59 129ZM59 129v24q-11 28 101 28t101-28v-24M59 153v27q-11 28 101 28t101-28v-27M59 180v26q-11 27 101 27t101-27v-26',
+    'M142 103l31-20 31 18-31 21Z M142 103v11l31 18 31-20v-11m-31 21v10m-62 17v29q13 19 26 0v-26'
+  ]],
+  ['Treats','Cup of cocoa',[
+    'M76 117h155v73q-1 43-77 43-77 0-78-43Zm155 18q65-21 65 18 0 41-67 46m2-48q42-16 42 4 0 19-42 26M76 133h155',
+    'M139 190q-28-17-12-29 11-7 21 5 10-12 21-5 16 12-21 37Z m-26-89q-14-15 0-31m38 31q-14-15 0-31m38 31q-14-15 0-31'
+  ]],
+  ['Make believe','Castle',[
+    'M58 224V92h14V76h17v16h16V76h17v16h14v132ZM184 224V92h14V76h17v16h16V76h17v16h14v132ZM136 136h48m-48 88h48M82 112h28v36H82Zm128 0h28v36h-28Zm-66 112v-45q16-29 32 0v45m-78-148V45q18-10 34 0-13 12-34 14m126 17V45q18-10 34 0-13 12-34 14'
+  ]],
+  ['Make believe','Little dragon',[
+    'M92 196q36-4 41-63-34 8-52-10-19-19 7-39 12-33 45-24l24-22 2 32q40 18 36 67 42-33 76 0-35 43-75 27-10 53-63 66-43 10-81-18 12-11 40-16Z',
+    circle(129,92,7),circle(86,107,4),'M82 117q18 11 34 1m22 62q-7 24-34 37m91-80q29 14 53 1m-92 78 9 24h-33v-10m-36-32-22-22-19 28'
+  ]],
+  ['Make believe','Magic wand',[
+    'M146 141 78 229l15 13 75-98', 'M187 39l18 39 42 6-31 30 8 43-37-20-38 20 8-43-31-30 43-6Z',
+    star(187,101,18),star(89,90,17),star(255,159,20),star(232,215,13),circle(71,143,5),circle(262,63,6)
+  ]],
+  ['Make believe','Treasure chest',[
+    'M57 144q0-69 103-69t103 69v82H57Zm0 24h103m26 0h77m-206-24h206m-168 0V92m41 52V78m48 66V78m41 66V92m-128 76v58m128-58v58m-65-67h26v33h-26Z',
+    circle(173,174,5),star(79,57,15),star(244,59,17)
+  ]],
+  ['Make believe','Cozy cottage',[
+    'M77 134 160 58l83 76v94H77Zm-15 0 98-89 98 89h-15m-166 0H62m71 94v-68q27-23 54 0v68m-97-71h32v32H90Zm108 0h32v32h-32Zm-92 0v32m-16-16h32m92-16v32m-16-16h32m-22-82V62h18v46',
+    circle(160,106,13),circle(174,196,4)
+  ]],
+  ['Make believe','Unicorn',[
+    'M203 89q31 9 36 35l-18 24-33-5q-15 15-30 47l-4 37H91l-7-30q-26-39-14-66-26-13-19-42 9-39 50-24 18-25 51-10l36 25Zm-17-8 18-49 10 62m-22-27 17-8m-48 15-8-34q24 6 34 26m-69 6q-35 45 1 98l-21 43m46-139q-25 39 1 75',
+    circle(204,114,5), 'M226 132q-8 6-17 2m-84 43q14 14 30 5'
+  ]],
+  ['Things to make','Teddy bear',[
+    oval(160,113,64,51), 'M101 100Q66 86 83 57q19-28 49 11m56 0q30-39 49-11 17 29-18 43m-98 53q-33 27-29 62 6 34 68 34t68-34q4-35-29-62',
+    oval(160,200,33,27),oval(160,131,25,15),...eyes(160,108,22), 'M151 128h18l-9 7Z'
+  ]],
+  ['Things to make','Toy blocks',[
+    'M63 154h94v86H63Zm94 0 42-26v85l-42 27m42-112 56 20v79h-78m78-79 29-24v77l-29 26m-56-99 29-23 56 19m-171 30V67h87v61m-87-61 35-24h81v62m-29-38 29-24',
+    star(109,197,25),circle(224,178,15),'M139 101h32v30h-32Z'
+  ]],
+  ['Things to make','Paint palette',[
+    'M70 198q-45-46 2-105 43-53 122-41 69 9 79 58 4 25-30 34-46 13-32 39 11 27-23 50-67 26-118-35Z',
+    oval(217,104,19,16),circle(101,135,19),circle(119,93,14),circle(160,80,12),circle(119,188,18),circle(168,207,16)
+  ]],
+  ['Things to make','Drum',[
+    oval(160,99,90,24),'M70 99v103q0 25 90 25t90-25V99m-180 85q0 25 90 25t90-25m-180-62 44 82 46-81 46 81 44-82',
+    'M101 80 63 37l-11 10 34 38m131-3 50-36 9 11-43 34',circle(57,42,9),circle(272,48,9)
+  ]],
+  ['Things to make','Backpack',[
+    'M86 133q0-55 74-55t74 55v88q0 16-16 16H102q-16 0-16-16Zm-13 20H60v67h26m148-67h26v67h-26m-99-140V64q25-21 50 0v16',
+    'M105 135q0-38 55-38t55 38v19H105Zm0 40h110v41H105Zm0 14h110m-68-53h26',star(183,203,9)
+  ]],
+  ['Things to make','Wrapped present',[
+    'M63 118h194v38H63Zm13 38h168v82H76Zm72-38v120m24-120v120m-12-120Q80 110 103 65q18-28 57 36 39-64 57-36 23 45-57 53Zm0-17q-38-41-45-21-4 15 45 29m0-8q38-41 45-21 4 15-45 29',
+    star(110,194,13),star(208,194,13)
+  ]],
+];
+
+const collections = {
+  Animals: { bg:'#fce4da', scene:'on the meadow', extras:[cloud(109,109),cloud(450,135),'M67 359q92-50 167 2 110 45 216-4 67-33 124 1M102 345l-12-22m15 20 13-24m402 25-13-25m17 23 11-23'] },
+  Ocean: { bg:'#e0f5ff', scene:'with bubbles', extras:[circle(104,169,19),circle(141,121,12),circle(493,106,19),circle(527,156,14),'M74 367q70-23 136 1t143 0 134-1q48-12 78 2M115 355q-22-36-6-56 23 23 19 62m382-2q-20-31-5-56 23 26 16 55'] },
+  Garden: { bg:'#e3f5e7', scene:'in the flower patch', extras:[cloud(114,97),star(517,96,24),'M88 370h464M136 368v-41m354 41v-41',circle(136,308,19),circle(490,308,19),circle(136,308,7),circle(490,308,7)] },
+  Sky: { bg:'#efe5ff', scene:'among stars', extras:[star(117,148,22),star(522,125,24),star(159,287,14),star(481,277,17),cloud(88,359),cloud(467,365),circle(126,224,5),circle(510,210,5)] },
+  'On the go': { bg:'#fff0d5', scene:'on a sunny trip', extras:[cloud(105,114),circle(501,101,27),'M68 342h504v42H68Z M99 363h35m53 0h35m53 0h35m53 0h35m53 0h35m53 0h15'] },
+  Treats: { bg:'#fce4f1', scene:'at the party', extras:[star(115,138,23),star(517,147,23),star(153,279,17),star(491,291,17),'M86 351q40-32 80 0m306 0q40-32 80 0',circle(107,230,6),circle(532,235,6)] },
+  'Make believe': { bg:'#eee5fb', scene:'in a storybook', extras:[star(111,137,17),star(524,126,22),cloud(104,358),cloud(471,355), 'M96 269q-14-22 5-34 15 10 0 21m436 13q14-22-5-34-15 10 0 21'] },
+  'Things to make': { bg:'#e2f5f4', scene:'in the workshop', extras:[star(119,111,18),star(528,116,19),'M86 351h468v31H86Z M116 382v18m408-18v18',circle(110,233,10),circle(521,238,13)] }
+};
+
+const sampleCategories = ['Sky','Animals','Sky','Ocean','Garden','Animals','Garden','Treats'];
+artworks.forEach((art,index) => { art.category = sampleCategories[index]; });
+for (const [category,name,subject] of sketches) {
+  const { bg,scene,extras } = collections[category];
+  artworks.push({ name, category, bg, subject, paths:[] });
+  artworks.push({ name:`${name} ${scene}`, category, bg, subject, paths:extras });
+}
+const blankIndex = artworks.length;
+artworks.push({ name:'Blank page', bg:'#f1eeff', paths:[] });
+
+const colors = [
+  ['Red','#ee4d58'], ['Orange','#fb903c'], ['Yellow','#ffcf3e'], ['Lime','#a8d65c'],
+  ['Green','#38b879'], ['Teal','#31c9c5'], ['Sky blue','#61b8fe'], ['Blue','#4f72e8'],
+  ['Purple','#9866ef'], ['Pink','#f578b4'], ['Brown','#a66b4d'], ['Black','#303047']
+];
+const byId = id => document.getElementById(id);
+const canvas = byId('drawing');
+const { width, height } = canvas;
+const display = canvas.getContext('2d');
+const makeLayer = () => Object.assign(document.createElement('canvas'), { width, height });
+const inkLayer = makeLayer();
+const ink = inkLayer.getContext('2d', { willReadFrequently:true });
+const paintLayer = makeLayer();
+const paint = paintLayer.getContext('2d', { willReadFrequently:true });
+const histories = artworks.map(() => ({ undo:[], redo:[], painting:null }));
+let index = 0;
+let color = colors[8][1];
+let tool = 'brush';
+let strokeSize = 20;
+let outline;
+let drawing;
+let toastTimer;
+
+function trace(context, art) {
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
+  context.lineWidth = 5;
+  context.strokeStyle = '#282437';
+  context.stroke(new Path2D(art.paths.join(' ')));
+  if (art.subject) {
+    context.save();
+    const hasScene = art.paths.length > 0;
+    context.translate(hasScene ? 151 : 102, hasScene ? 70 : 34);
+    const scale = hasScene ? 1.06 : 1.36;
+    context.scale(scale,scale);
+    context.lineWidth = 5 / scale;
+    context.stroke(new Path2D(art.subject.join(' ')));
+    context.restore();
+  }
+}
+
+function render() {
+  display.clearRect(0,0,width,height);
+  display.drawImage(paintLayer,0,0);
+  display.drawImage(inkLayer,0,0);
+}
+
+function snapshot() {
+  return paint.getImageData(0,0,width,height);
+}
+
+function restore(image) {
+  paint.clearRect(0,0,width,height);
+  if (image) paint.putImageData(image,0,0);
+  render();
+}
+
+function syncActions() {
+  const history = histories[index];
+  byId('undo').disabled = !history.undo.length;
+  byId('redo').disabled = !history.redo.length;
+  byId('clear').disabled = !history.painting;
+}
+
+function record(before) {
+  const history = histories[index];
+  history.undo.push(before);
+  if (history.undo.length > 9) history.undo.shift();
+  history.redo.length = 0;
+  history.painting = snapshot();
+  syncActions();
+}
+
+function travel(from, to) {
+  const history = histories[index];
+  if (drawing || !history[from].length) return;
+  history[to].push(history.painting);
+  history.painting = history[from].pop();
+  restore(history.painting);
+  syncActions();
+}
+
+function selectArt(next, scroll=false) {
+  if (drawing) return;
+  index = next;
+  const isBlank = index === blankIndex;
+  byId('open-blank').setAttribute('aria-pressed',isBlank);
+  document.querySelector('[data-tool="fill"]').disabled = isBlank;
+  if (isBlank) selectTool('brush');
+  ink.clearRect(0,0,width,height);
+  trace(ink,artworks[index]);
+  outline = ink.getImageData(0,0,width,height).data;
+  restore(histories[index].painting);
+  byId('art-title').textContent = artworks[index].name;
+  canvas.setAttribute('aria-label', `${artworks[index].name} coloring canvas`);
+  document.querySelectorAll('.drawing').forEach(button => button.setAttribute('aria-pressed', Number(button.dataset.art) === index));
+  syncActions();
+  if (scroll && matchMedia('(max-width:650px)').matches) byId('art-title').scrollIntoView({ block:'center' });
+}
+
+function galleryCard(art, artIndex) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'drawing';
+  button.dataset.art = artIndex;
+  const thumbnail = Object.assign(document.createElement('canvas'), { width:192, height:135 });
+  thumbnail.style.backgroundColor = art.bg;
+  thumbnail.setAttribute('aria-hidden','true');
+  const ctx = thumbnail.getContext('2d');
+  ctx.scale(.3,.3);
+  trace(ctx,art);
+  button.setAttribute('aria-pressed',artIndex===index);
+  const label = document.createElement('span');
+  label.textContent = art.name;
+  button.append(thumbnail,label);
+  button.addEventListener('click', () => {
+    if (byId('gallery').open) byId('gallery').close();
+    selectArt(artIndex,true);
+  });
+  return button;
+}
+
+artworks.slice(0,8).forEach((art, artIndex) => byId('quick-gallery').append(galleryCard(art,artIndex)));
+byId('open-blank').addEventListener('click', () => selectArt(blankIndex,true));
+const galleryCards = new Map();
+function showCategory(category) {
+  const gallery = byId('full-gallery');
+  const visible = [];
+  artworks.slice(0,blankIndex).forEach((art, artIndex) => {
+    if (category!=='All' && category!==art.category) return;
+    if (!galleryCards.has(artIndex)) galleryCards.set(artIndex,galleryCard(art,artIndex));
+    const card = galleryCards.get(artIndex);
+    card.setAttribute('aria-pressed',artIndex===index);
+    visible.push(card);
+  });
+  gallery.replaceChildren(...visible);
+  byId('gallery-count').textContent = `${visible.length} drawings`;
+  gallery.scrollTop = 0;
+  document.querySelectorAll('[data-category]').forEach(button => button.setAttribute('aria-pressed',button.dataset.category===category));
+}
+for (const category of ['All',...Object.keys(collections)]) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'action-label';
+  button.dataset.category = category;
+  button.textContent = category;
+  button.addEventListener('click',() => showCategory(category));
+  byId('gallery-filters').append(button);
+}
+function openGallery() {
+  if (!galleryCards.size) showCategory('All');
+  byId('gallery').showModal();
+}
+byId('open-gallery').addEventListener('click',openGallery);
+byId('mobile-gallery').addEventListener('click',openGallery);
+byId('close-gallery').addEventListener('click', () => byId('gallery').close());
+
+function selectTool(nextTool) {
+  tool = nextTool;
+  document.querySelectorAll('.tool').forEach(button => button.setAttribute('aria-pressed', button.dataset.tool === tool));
+  const tips = {
+    brush:'Drag to paint with a finger, pen, or mouse.',
+    fill:'Tap inside an outline to fill it with color.',
+    eraser:'Drag over your paint to erase it.'
+  };
+  byId('tip').textContent = tips[tool];
+}
+document.querySelectorAll('.tool').forEach(button => button.addEventListener('click', () => selectTool(button.dataset.tool)));
+document.querySelectorAll('.size').forEach(button => button.addEventListener('click', () => {
+  strokeSize = Number(button.dataset.size);
+  document.querySelectorAll('.size').forEach(option => option.setAttribute('aria-pressed', option === button));
+}));
+
+function selectColor(hex, label) {
+  color = hex;
+  byId('custom-color').value = hex;
+  byId('color-name').textContent = label;
+  document.querySelectorAll('.swatch').forEach(button => button.setAttribute('aria-pressed', button.dataset.color === hex));
+  if (tool === 'eraser') selectTool('brush');
+}
+colors.forEach(([label,hex]) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'swatch';
+  button.title = label;
+  button.dataset.color = hex;
+  button.setAttribute('aria-label',label);
+  const mark = document.createElement('span');
+  mark.style.setProperty('--swatch',hex);
+  button.append(mark);
+  button.addEventListener('click', () => selectColor(hex,label));
+  byId('palette').append(button);
+});
+byId('custom-color').addEventListener('input', event => selectColor(event.target.value,'Custom'));
+
+function locationOnPage(event) {
+  const bounds = canvas.getBoundingClientRect();
+  return { x:(event.clientX-bounds.left)*width/bounds.width, y:(event.clientY-bounds.top)*height/bounds.height };
+}
+
+function paintStroke(previous, point) {
+  paint.globalCompositeOperation = drawing.tool === 'eraser' ? 'destination-out' : 'source-over';
+  paint.fillStyle = drawing.color;
+  paint.strokeStyle = drawing.color;
+  paint.lineWidth = drawing.size;
+  paint.lineCap = 'round';
+  if (previous) {
+    paint.beginPath();
+    paint.moveTo(previous.x,previous.y);
+    paint.lineTo(point.x,point.y);
+    paint.stroke();
+  } else {
+    paint.beginPath();
+    paint.arc(point.x,point.y,drawing.size/2,0,Math.PI*2);
+    paint.fill();
+  }
+  paint.globalCompositeOperation = 'source-over';
+  render();
+}
+
+function fillArea(point) {
+  const x = Math.floor(point.x);
+  const y = Math.floor(point.y);
+  const first = y*width+x;
+  if (x<0 || x>=width || y<0 || y>=height || outline[first*4+3]>140) return;
+  const before = histories[index].painting;
+  const image = snapshot();
+  const rgb = [1,3,5].map(start => parseInt(color.slice(start,start+2),16));
+  const fillPixel = [...rgb,255];
+  const visited = new Uint8Array(width*height);
+  const queue = new Uint32Array(width*height);
+  let length = 0;
+  let changed = false;
+
+  function add(pixel) {
+    if (visited[pixel] || outline[pixel*4+3]>140) return;
+    visited[pixel] = 1;
+    queue[length++] = pixel;
+  }
+
+  add(first);
+  for (let position=0; position<length; position++) {
+    const pixel = queue[position];
+    const offset = pixel*4;
+    if (image.data[offset]!==rgb[0] || image.data[offset+1]!==rgb[1] || image.data[offset+2]!==rgb[2] || image.data[offset+3]!==255) {
+      image.data.set(fillPixel,offset);
+      changed = true;
+    }
+    const column = pixel%width;
+    if (column>0) add(pixel-1);
+    if (column<width-1) add(pixel+1);
+    if (pixel>=width) add(pixel-width);
+    if (pixel<width*(height-1)) add(pixel+width);
+  }
+  if (!changed) return;
+  restore(image);
+  record(before);
+}
+
+canvas.addEventListener('pointerdown', event => {
+  if (drawing || (event.pointerType==='mouse' && event.button!==0)) return;
+  event.preventDefault();
+  const point = locationOnPage(event);
+  if (tool==='fill') { fillArea(point); return; }
+  drawing = { id:event.pointerId, point, tool, color, size:strokeSize, before:histories[index].painting };
+  canvas.setPointerCapture(event.pointerId);
+  paintStroke(null,point);
+});
+canvas.addEventListener('pointermove', event => {
+  if (drawing?.id!==event.pointerId) return;
+  const point = locationOnPage(event);
+  paintStroke(drawing.point,point);
+  drawing.point = point;
+});
+function endStroke(event) {
+  if (drawing?.id!==event.pointerId) return;
+  if (event.type==='pointerup') {
+    const point = locationOnPage(event);
+    if (point.x!==drawing.point.x || point.y!==drawing.point.y) paintStroke(drawing.point,point);
+  }
+  record(drawing.before);
+  drawing = null;
+}
+canvas.addEventListener('pointerup',endStroke);
+canvas.addEventListener('pointercancel',endStroke);
+canvas.addEventListener('lostpointercapture',endStroke);
+
+byId('undo').addEventListener('click', () => travel('undo','redo'));
+byId('redo').addEventListener('click', () => travel('redo','undo'));
+byId('clear').addEventListener('click', () => byId('clear-dialog').showModal());
+byId('cancel-clear').addEventListener('click', () => byId('clear-dialog').close());
+byId('confirm-clear').addEventListener('click', () => {
+  const history = histories[index];
+  restore(null);
+  record(history.painting);
+  history.painting = null;
+  syncActions();
+  byId('clear-dialog').close();
+});
+byId('save').addEventListener('click', () => {
+  const output = makeLayer();
+  const context = output.getContext('2d');
+  context.fillStyle = '#fffefa';
+  context.fillRect(0,0,width,height);
+  context.drawImage(canvas,0,0);
+  const link = document.createElement('a');
+  link.href = output.toDataURL('image/png');
+  link.download = `color-club-${artworks[index].name.toLowerCase().replaceAll(' ','-')}.png`;
+  link.click();
+  byId('status').textContent = 'Picture exported';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { byId('status').textContent = ''; }, 2600);
+});
+
+const views = {
+  paint: ['Playful Studio','Pick a picture, choose a color, and start painting.'],
+  memory: ['Memory Match','Turn over two cards and look for matching pictures.'],
+  pattern: ['Pattern Play','Look for the repeating shapes and pick what comes next.'],
+  build: ['Shape Builder','Pick a shape and color, then tap a square to build.']
+};
+
+document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
+  const view = button.dataset.view;
+  const [title,description] = views[view];
+  byId('view-title').textContent = title;
+  byId('view-description').textContent = description;
+  byId('save').hidden = view!=='paint';
+  Object.keys(views).forEach(name => { byId(`${name}-view`).hidden = name!==view; });
+  document.querySelectorAll('[data-view]').forEach(option => option.setAttribute('aria-pressed',option===button));
+}));
+
+function playButton(text,className,action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = text;
+  button.addEventListener('click',action);
+  return button;
+}
+
+function shuffled(items) {
+  const result = [...items];
+  for (let index=result.length-1; index>0; index--) {
+    const other = Math.floor(Math.random() * (index+1));
+    [result[index],result[other]] = [result[other],result[index]];
+  }
+  return result;
+}
+
+const memoryPictures = [['🐢','Turtle'],['🦋','Butterfly'],['🐸','Frog'],['🐙','Octopus'],['🐼','Panda'],['🦉','Owl'],['🦀','Crab'],['🐞','Ladybug']];
+let memorySize = 4;
+let memoryFirst;
+let memoryFound;
+let memoryTimer;
+
+function resetMemory() {
+  clearTimeout(memoryTimer);
+  memoryTimer = undefined;
+  memoryFirst = null;
+  memoryFound = 0;
+  byId('memory-status').textContent = `Pairs found 0 of ${memorySize}`;
+  document.querySelectorAll('[data-pairs]').forEach(button => button.setAttribute('aria-pressed',Number(button.dataset.pairs)===memorySize));
+  const pictures = shuffled(memoryPictures).slice(0,memorySize);
+  const cards = shuffled([...pictures,...pictures]).map(([symbol,label],index) => {
+    const button = playButton('?', 'memory-card',() => flip(card));
+    const card = { button, symbol, label, index, open:false, matched:false };
+    showMemoryCard(card,false);
+    return button;
+  });
+  byId('memory-grid').replaceChildren(...cards);
+}
+
+function showMemoryCard(card,visible) {
+  card.open = visible;
+  card.button.dataset.revealed = visible;
+  card.button.dataset.matched = card.matched;
+  card.button.textContent = visible ? card.symbol : '?';
+  card.button.setAttribute('aria-label',`Card ${card.index+1}, ${visible ? card.label : 'face down'}${card.matched ? ', matched' : ''}`);
+  card.button.setAttribute('aria-disabled',card.matched);
+}
+
+function flip(card) {
+  if (memoryTimer!==undefined || card.open || card.matched) return;
+  showMemoryCard(card,true);
+  if (!memoryFirst) {
+    memoryFirst = card;
+    return;
+  }
+  const first = memoryFirst;
+  memoryFirst = null;
+  if (first.label===card.label) {
+    first.matched = true;
+    card.matched = true;
+    showMemoryCard(first,true);
+    showMemoryCard(card,true);
+    memoryFound++;
+    byId('memory-status').textContent = memoryFound===memorySize ? 'You found every pair!' : `Pairs found ${memoryFound} of ${memorySize}`;
+    return;
+  }
+  byId('memory-status').textContent = `Keep looking! Pairs found ${memoryFound} of ${memorySize}`;
+  memoryTimer = setTimeout(() => {
+    showMemoryCard(first,false);
+    showMemoryCard(card,false);
+    memoryTimer = undefined;
+  },900);
+}
+
+byId('memory-reset').addEventListener('click',resetMemory);
+document.querySelectorAll('[data-pairs]').forEach(button => button.addEventListener('click',() => {
+  memorySize = Number(button.dataset.pairs);
+  resetMemory();
+}));
+
+const shapes = [
+  { name:'Circle', kind:'circle', color:'#ee4d58' },
+  { name:'Triangle', kind:'triangle', color:'#fb903c' },
+  { name:'Square', kind:'square', color:'#38b879' },
+  { name:'Diamond', kind:'diamond', color:'#4f72e8' },
+  { name:'Star', kind:'star', color:'#9866ef' },
+  { name:'Heart', kind:'heart', color:'#f578b4' }
+];
+
+function shapeMark(shape,hex=shape.color,turn=0) {
+  const mark = document.createElement('span');
+  mark.className = `shape-mark ${shape.kind}`;
+  mark.style.setProperty('--shape-color',hex);
+  mark.style.setProperty('--turn',`${turn*90}deg`);
+  mark.setAttribute('aria-hidden','true');
+  return mark;
+}
+
+let patternRound = 0;
+let patternSolved = false;
+function nextPattern() {
+  const choices = shuffled(shapes).slice(0,3);
+  const rules = [[0,1],[0,0,1],[0,1,2],[0,1,1],[0,1,0,2]];
+  const rule = rules[patternRound%rules.length];
+  const previewLength = rule.length*2;
+  const solution = choices[rule[previewLength%rule.length]];
+  const row = byId('pattern-row');
+  const tokens = Array.from({length:previewLength},(_,index) => {
+    const shape = choices[rule[index%rule.length]];
+    const tile = document.createElement('span');
+    tile.className = 'pattern-tile';
+    tile.setAttribute('role','img');
+    tile.setAttribute('aria-label',shape.name);
+    tile.append(shapeMark(shape));
+    return tile;
+  });
+  const missing = document.createElement('span');
+  missing.className = 'pattern-tile missing';
+  missing.setAttribute('role','img');
+  missing.setAttribute('aria-label','Missing shape');
+  missing.textContent = '?';
+  row.replaceChildren(...tokens,missing);
+  patternSolved = false;
+  byId('pattern-status').textContent = `Pattern ${++patternRound}`;
+  const buttons = shuffled(choices).map(shape => {
+    const button = playButton('', 'pattern-tile pattern-choice',() => {
+      if (patternSolved) return;
+      if (shape!==solution) {
+        byId('pattern-status').textContent = 'Look at how the shapes repeat and try again.';
+        return;
+      }
+      patternSolved = true;
+      missing.replaceChildren(shapeMark(shape));
+      missing.setAttribute('aria-label',`${shape.name}, correct`);
+      missing.classList.remove('missing');
+      byId('pattern-status').textContent = 'You finished the pattern!';
+      button.setAttribute('aria-pressed','true');
+    });
+    button.setAttribute('aria-label',shape.name);
+    button.setAttribute('aria-pressed','false');
+    button.append(shapeMark(shape));
+    return button;
+  });
+  byId('pattern-choices').replaceChildren(...buttons);
+}
+byId('pattern-next').addEventListener('click',nextPattern);
+
+let buildShape = shapes[1];
+let buildColor = colors[8];
+let buildTurn = 0;
+let buildErasing = false;
+let buildBoard = Array(40).fill(null);
+const buildHistory = [];
+const buildCells = buildBoard.map((_,index) => playButton('', 'build-cell',() => placeShape(index)));
+
+function renderBuilder() {
+  buildCells.forEach((cell,index) => {
+    const piece = buildBoard[index];
+    cell.setAttribute('aria-label',`Row ${Math.floor(index/8)+1}, column ${index%8+1}${piece ? `, ${piece.color[0]} ${piece.shape.name}` : ', empty'}`);
+    cell.replaceChildren(...(piece ? [shapeMark(piece.shape,piece.color[1],piece.turn)] : []));
+  });
+  byId('build-undo').disabled = !buildHistory.length;
+  byId('build-clear').disabled = !buildBoard.some(Boolean);
+}
+
+function rememberBuild() {
+  buildHistory.push([...buildBoard]);
+  if (buildHistory.length>40) buildHistory.shift();
+}
+
+function placeShape(index) {
+  if (buildErasing && !buildBoard[index]) return;
+  rememberBuild();
+  buildBoard[index] = buildErasing ? null : { shape:buildShape, color:buildColor, turn:buildTurn };
+  renderBuilder();
+}
+
+function showBuildSelection() {
+  document.querySelectorAll('[data-shape]').forEach(button => {
+    const shape = shapes.find(item => item.kind===button.dataset.shape);
+    button.setAttribute('aria-pressed',shape===buildShape && !buildErasing);
+    button.replaceChildren(shapeMark(shape,buildColor[1],shape===buildShape ? buildTurn : 0));
+  });
+  document.querySelectorAll('[data-build-color]').forEach(button => button.setAttribute('aria-pressed',button.dataset.buildColor===buildColor[1]));
+  byId('build-erase').setAttribute('aria-pressed',buildErasing);
+  byId('build-status').textContent = buildErasing ? 'Tap a shape on the board to erase it.' : `${buildColor[0]} ${buildShape.name.toLowerCase()} selected. Tap a square to place it.`;
+}
+
+for (const shape of shapes) {
+  const button = playButton('', 'build-choice',() => {
+    buildShape = shape;
+    buildErasing = false;
+    showBuildSelection();
+  });
+  button.dataset.shape = shape.kind;
+  button.setAttribute('aria-label',shape.name);
+  byId('build-shapes').append(button);
+}
+for (const option of [colors[0],colors[1],colors[2],colors[4],colors[7],colors[8],colors[9]]) {
+  const button = playButton('', 'build-choice build-color',() => {
+    buildColor = option;
+    buildErasing = false;
+    showBuildSelection();
+  });
+  button.dataset.buildColor = option[1];
+  button.setAttribute('aria-label',option[0]);
+  button.style.setProperty('--block-color',option[1]);
+  byId('build-colors').append(button);
+}
+byId('build-grid').append(...buildCells);
+byId('build-rotate').addEventListener('click',() => {
+  buildTurn = (buildTurn+1)%4;
+  buildErasing = false;
+  showBuildSelection();
+});
+byId('build-erase').addEventListener('click',() => {
+  buildErasing = !buildErasing;
+  showBuildSelection();
+});
+byId('build-undo').addEventListener('click',() => {
+  buildBoard = buildHistory.pop();
+  renderBuilder();
+});
+byId('build-clear').addEventListener('click',() => {
+  rememberBuild();
+  buildBoard.fill(null);
+  renderBuilder();
+});
+
+resetMemory();
+nextPattern();
+showBuildSelection();
+renderBuilder();
+
+selectColor(color,'Purple');
+selectArt(0);
+</script>
+</body>
+</html>
