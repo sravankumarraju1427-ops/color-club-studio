@@ -16,11 +16,20 @@ button:focus-visible, input:focus-visible, canvas:focus-visible { outline: 3px s
 button:disabled { cursor: default; opacity: .37; }
 .frame { width: min(1432px, 100%); margin: auto; padding: 21px clamp(14px, 3.1vw, 46px) 22px; }
 .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.toolbar-actions { display:flex; align-items:center; gap:7px; }
 .brand { display:flex; align-items:center; gap:10px; font-weight:850; letter-spacing:-.05em; font-size:24px; white-space:nowrap; }
 .logo { width:39px; height:39px; display:grid; place-items:center; background:var(--accent); color:var(--paper); border-radius:13px; transform:rotate(-8deg); }
 .logo svg { width:23px; height:23px; }
 .save { min-height:42px; display:inline-flex; align-items:center; gap:8px; background:var(--accent); border:0; border-radius:13px; padding:0 15px; color:var(--paper); font-weight:750; font-size:14px; white-space:nowrap; }
-.save svg, .small svg { width:19px; height:19px; }
+.save svg, .small svg, .screen-toggle svg { width:19px; height:19px; display:block; }
+.screen-toggle { min-width:44px; min-height:42px; display:inline-flex; align-items:center; justify-content:center; gap:7px; border:1px solid var(--line); border-radius:13px; padding:0 12px; background:var(--paper); color:var(--accent); font-size:14px; font-weight:750; white-space:nowrap; }
+html[data-screen="expanded"] body { overflow:hidden; }
+html[data-screen="expanded"] .frame { position:fixed; inset:0; overflow:auto; overscroll-behavior:contain; }
+html[data-screen] { background:#f8f6ff; }
+html[data-screen] .frame { width:min(1800px,100%); padding-top:12px; }
+html[data-screen] .intro { margin:15px 0 12px; }
+html[data-screen] .intro p, html[data-screen] .footer { display:none; }
+html[data-screen] .sheet { width:min(100%,max(640px,calc((100dvh - 225px) * 1.42))); }
 .template-nav { display:flex; align-items:center; gap:9px; margin-top:19px; }
 .template { display:flex; align-items:center; justify-content:center; gap:8px; flex:0 1 172px; min-height:43px; border:1px solid var(--line); background:var(--paper); border-radius:12px; font-size:13px; font-weight:740; white-space:nowrap; }
 .template[aria-pressed="true"] { background:var(--soft); border-color:var(--accent); color:var(--accent); }
@@ -142,13 +151,20 @@ dialog .drawing { font-size:13px; }
   #mobile-gallery { display:inline-block; }
   .build-choice { width:36px; height:38px; }
 }
+@media (max-width:430px) {
+  .toolbar-actions .save, .screen-toggle { min-width:44px; padding:0; justify-content:center; }
+  .toolbar-actions .button-label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); }
+}
 </style>
 </head>
 <body>
 <div class="frame">
   <header class="toolbar">
     <div class="brand"><span class="logo" data-icon="sparkle" aria-hidden="true"></span>Color Club</div>
-    <button type="button" class="save" id="save"><span data-icon="download" aria-hidden="true"></span>Save picture</button>
+    <div class="toolbar-actions">
+      <button type="button" class="screen-toggle" id="screen-toggle" title="Full screen"><span id="screen-icon" data-icon="expand" aria-hidden="true"></span><span class="button-label" id="screen-label">Full screen</span></button>
+      <button type="button" class="save" id="save" title="Save picture"><span data-icon="download" aria-hidden="true"></span><span class="button-label">Save picture</span></button>
+    </div>
   </header>
   <nav class="template-nav" aria-label="Activities">
     <button type="button" class="template" data-view="paint" aria-pressed="true"><span class="sample-dot" style="--dot:#9a72ff"></span>Color &amp; draw</button>
@@ -233,6 +249,8 @@ dialog .drawing { font-size:13px; }
 <script>
 const icons = {
   sparkle: '<path d="M12 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10Z"/><path d="M19 2v5m-2.5-2.5h5"/>',
+  expand: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/>',
+  contract: '<path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   undo: '<path d="m8 5-5 5 5 5M3 10h10a6 6 0 0 1 6 6v2"/>',
   redo: '<path d="m16 5 5 5-5 5m5-5H11a6 6 0 0 0-6 6v2"/>',
@@ -242,9 +260,10 @@ const icons = {
   eraser: '<path d="m4 13 8-9a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-8 8H8l-4-4a2 2 0 0 1 0-3Zm4-4 8 8m-4 3h9"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>'
 };
-document.querySelectorAll('[data-icon]').forEach(element => {
-  element.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[element.dataset.icon]}</svg>`;
-});
+function showIcon(element, name) {
+  element.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+}
+document.querySelectorAll('[data-icon]').forEach(element => showIcon(element,element.dataset.icon));
 
 const circle = (x, y, r) => `M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
 const star = (x, y, r) => `M${x} ${y-r}q${r*.14} ${r*.86} ${r} ${r}q${-r*.86} ${r*.14} ${-r} ${r}q${-r*.14} ${-r*.86} ${-r} ${-r}q${r*.86} ${-r*.14} ${r} ${-r}Z`;
@@ -538,6 +557,53 @@ const colors = [
   ['Purple','#9866ef'], ['Pink','#f578b4'], ['Brown','#a66b4d'], ['Black','#303047']
 ];
 const byId = id => document.getElementById(id);
+const appRoot = document.documentElement;
+let expandedScreen = false;
+let screenChangePending = false;
+
+function nativeScreen() {
+  return document.fullscreenElement || document.webkitFullscreenElement;
+}
+
+function syncScreenControl() {
+  const mode = nativeScreen() ? 'fullscreen' : expandedScreen ? 'expanded' : '';
+  if (mode) appRoot.dataset.screen = mode;
+  else delete appRoot.dataset.screen;
+  const label = mode === 'fullscreen' ? 'Exit full screen' : mode === 'expanded' ? 'Exit expanded view' : 'Full screen';
+  byId('screen-toggle').title = label;
+  byId('screen-label').textContent = label;
+  showIcon(byId('screen-icon'),mode ? 'contract' : 'expand');
+}
+
+byId('screen-toggle').addEventListener('click', async () => {
+  if (screenChangePending) return;
+  screenChangePending = true;
+  try {
+    if (nativeScreen()) {
+      const exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exit) await exit.call(document);
+    } else if (expandedScreen) {
+      expandedScreen = false;
+    } else {
+      const request = appRoot.requestFullscreen || appRoot.webkitRequestFullscreen;
+      if (request) await request.call(appRoot);
+      else expandedScreen = true;
+    }
+  } catch {
+    if (!nativeScreen()) expandedScreen = true;
+  } finally {
+    syncScreenControl();
+    screenChangePending = false;
+  }
+});
+document.addEventListener('fullscreenchange',syncScreenControl);
+document.addEventListener('webkitfullscreenchange',syncScreenControl);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !expandedScreen || document.querySelector('dialog[open]')) return;
+  expandedScreen = false;
+  syncScreenControl();
+});
+
 const canvas = byId('drawing');
 const { width, height } = canvas;
 const display = canvas.getContext('2d');
